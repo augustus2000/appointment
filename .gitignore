@@ -17,3 +17,4 @@ logs/
 application-*.local.yml
 
 uploads/
+/uploads/
