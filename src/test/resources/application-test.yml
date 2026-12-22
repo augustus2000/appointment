@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:appointment;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+app:
+  jwt:
+    secret: test-only-secret-key-for-appointment-system-123456
+    expire-hours: 1
+  upload-dir: ./target/test-uploads
+  wx:
+    # 测试环境不请求微信服务器，直接使用请求里的 openId
+    mock-enabled: true
+    mock-open-id: "test-openid-default"
+
+logging:
+  level:
+    org.hibernate.SQL: warn

@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* 宽度 = 打印机点数（58mm/203dpi ≈ 384），一个 CSS px 就是一个点，不做缩放。
+     字号统一走 --bill-fs，客户端「账面样式」会覆盖这一个变量，模板里别再写死 px 字号。 */
+  :root{--bill-fs:18px;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#fff;color:#000;
+    font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  /* 右侧多留 30px：58mm 机实际可打印宽度普遍比 384 点窄，右边不加余量会被切掉字 */
+  .sheet{width:384px;padding:6px 30px 10px 10px;font-size:var(--bill-fs);line-height:2.3;}
+  h1{font-size:calc(var(--bill-fs) + 5px);text-align:center;margin:2px 0 0;letter-spacing:2px;font-weight:700;}
+  .sub{text-align:center;font-size:calc(var(--bill-fs) - 4px);color:#333;margin:2px 0 4px;letter-spacing:3px;}
+  hr{border:none;border-top:1px dashed #000;margin:6px 0;}
+  .row{display:flex;justify-content:space-between;gap:8px;}
+  .row .k{color:#000;white-space:nowrap;}
+  .row .v{text-align:right;word-break:break-all;}
+  /* 单号、日期时间、电话这类列绝不能折行：字号自动小 3px，保证一行放得下 */
+  .row .v.num{white-space:nowrap;word-break:normal;font-size:calc(var(--bill-fs) - 3px);letter-spacing:-0.3px;}
+  .sec{font-weight:700;margin:2px 0 3px;letter-spacing:2px;}
+  .item{margin:0 0 2px;}
+  .item-line{display:flex;justify-content:space-between;gap:8px;}
+  .item-sub{font-size:calc(var(--bill-fs) - 4px);color:#222;padding-left:1em;}
+  .total{display:flex;justify-content:space-between;font-weight:700;font-size:calc(var(--bill-fs) + 3px);margin:2px 0;}
+  .note{font-size:calc(var(--bill-fs) - 5px);color:#333;margin:2px 0;}
+  .sign{margin-top:8px;border:1px solid #000;border-radius:2px;padding:6px 8px 8px;}
+  .sign-title{font-size:calc(var(--bill-fs) - 3px);font-weight:700;letter-spacing:2px;}
+  .sign-lines{height:calc(var(--bill-fs) * 3);}
+  .sign-date{margin-top:6px;font-size:calc(var(--bill-fs) - 3px);}
+  .sign-date .u{display:inline-block;border-bottom:1px solid #000;min-width:3em;}
+  /* 单号条码：色块拼出来的 Code 39，靠 inline-flex 排一行，位图打印后扫枪直接能读 */
+  .bc{display:flex;justify-content:center;margin:2px 0 4px;}
+  .bc span{display:block;height:100%;}
+  /* 撕纸线：底部一条虚线，撕的时候对着它 */
+  .tear{display:flex;align-items:center;gap:5px;margin:12px 0 0;}
+  .tear i{flex:1;border-top:1px dashed #000;}
+  .tear span{font-size:calc(var(--bill-fs) - 5px);letter-spacing:2px;}
+  .foot{text-align:center;font-size:calc(var(--bill-fs) - 5px);margin-top:8px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>{{shopName}}</h1>
+  <div class="sub">服务账单</div>
+  <hr>
+  {{rowBillNo}}
+  <div class="bc-wrap">{{barcode}}</div>
+  {{rowAppointTime}}
+  {{rowCustomer}}
+  {{rowPhone}}
+  {{rowWorker}}
+  {{rowBookItem}}
+  <hr>
+  <div class="sec">{{detailTitle}}</div>
+  {{serviceRows}}
+  <hr>
+  <div class="total"><span>合计</span><span>{{totalText}}</span></div>
+  <div class="note">{{totalNote}}</div>
+  {{rowRemark}}
+  <hr>
+  {{rowPrintTime}}
+  <div class="sign">
+    <div class="sign-title">顾客签字</div>
+    <div class="sign-lines"></div>
+    <div class="sign-date">日期：<span class="u">&nbsp;</span>年<span class="u">&nbsp;</span>月<span class="u">&nbsp;</span>日</div>
+  </div>
+  <div class="foot">谢谢惠顾，欢迎下次光临</div>
+  <div class="tear"><i></i><span>撕纸线</span><i></i></div>
+</div>
+</body>
+</html>

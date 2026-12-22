@@ -1,0 +1,19 @@
+# maven
+target/
+*.jar
+
+# idea
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# 日志
+logs/
+*.log
+
+# 环境密钥
+.env
+application-*.local.yml
+
+uploads/

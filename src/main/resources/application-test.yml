@@ -1,0 +1,82 @@
+server:
+  port: ${SERVER_PORT:14573}
+
+spring:
+  application:
+    name: appointment-server
+  autoconfigure:
+    # 使用自定义 JWT 鉴权，不需要 Spring Security 默认的内存用户
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${DB_URL:jdbc:mysql://124.221.2.220:3306/appointment?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:46443258Asd#}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      # 首次启动自动建表；生产环境建议改为 validate 并手工执行 db/schema.sql
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Shanghai
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 15MB
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:appointment-miniapp-jwt-secret-key-change-me-please}
+    expire-hours: 168
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  storage:
+    # 文件存哪儿：local = 本机 upload-dir（默认）；cos = 腾讯云对象存储
+    # 云端模式要在环境变量里配 COS_SECRET_ID / COS_SECRET_KEY / COS_BUCKET，缺一项启动就会报错
+    type: ${STORAGE_TYPE:local}
+    cos:
+      secret-id: ${COS_SECRET_ID:}
+      secret-key: ${COS_SECRET_KEY:}
+      region: ${COS_REGION:ap-shanghai}
+      bucket: ${COS_BUCKET:}
+      # 桶里按环境分的目录：prod / test / dev
+      root-dir: ${COS_ROOT_DIR:test}
+      presign-seconds: ${COS_PRESIGN_SECONDS:3600}
+      connect-timeout-ms: ${COS_CONNECT_TIMEOUT:5000}
+      socket-timeout-ms: ${COS_SOCKET_TIMEOUT:30000}
+    s3:
+      # S3 协议：MinIO / AWS S3 / Ceph / SeaweedFS / 阿里云 OSS 的 S3 端点都能连
+      # 自建 MinIO 就填 http://ip:9000，region 留默认即可
+      endpoint: ${S3_ENDPOINT:}
+      access-key: ${S3_ACCESS_KEY:}
+      secret-key: ${S3_SECRET_KEY:}
+      bucket: ${S3_BUCKET:}
+      # 留空 = 桶根：对象键直接是 bill/xxx.jpg。桶本身按环境分开（dev-upload / prod-upload）就用空的；
+      # 多个环境共用一个桶才填 dev / test / prod
+      root-dir: ${S3_ROOT_DIR:}
+      region: ${S3_REGION:us-east-1}
+      presign-seconds: ${S3_PRESIGN_SECONDS:3600}
+  print:
+    # PC 打印客户端：WebSocket 长连接 + 推送打印任务
+    key: ${PRINT_KEY:pk_5f8c1d7a9b2e4c60a3d8f5b1e7c94a2d}
+    shop-name: ${PRINT_SHOP_NAME:奥古斯都推拿}
+    ws-path: ${PRINT_WS_PATH:/ws/print}
+    # 与 server.port 一致（WebSocket 不另开端口），这里显式写一份方便客户端/文档对齐
+    port: ${PRINT_PORT:14573}
+  wx:
+    # wx.login 换 openid：正式环境必须填当前小程序的 AppID/AppSecret，并保持 mock-enabled=false
+    app-id: ${WX_APP_ID:wx915764c819bdc890}
+    app-secret: ${WX_APP_SECRET:d89f4d86b868b92026190457ba938d24}
+    # 本地联调开关：开启后不请求微信接口，直接用请求里的 openId 或 mock-open-id 登录
+    mock-enabled: ${WX_MOCK:false}
+    mock-open-id: ${WX_MOCK_OPEN_ID:mock-openid-001}
+
+logging:
+  level:
+    com.example.appointment: info
+    org.hibernate.SQL: info
